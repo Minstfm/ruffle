@@ -16,7 +16,7 @@ jobs:
           mem: 6144
           cache-after-prepare: true
           prepare: |
-            pkg_add rust cargo cmake pkgconf git gtk+3 alsa-lib libudev-openbsd
+            pkg_add rust cmake git gtk+3 libudev-openbsd
           run: |
             cargo build --locked --package ruffle_desktop --release --features jpegxr
 
