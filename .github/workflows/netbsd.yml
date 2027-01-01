@@ -16,14 +16,15 @@ jobs:
           mem: 6144
           cache-after-prepare: true
           prepare: |
-            REL=$(uname -r)
-            ARCH=$(uname -m)
-            BASE_URL="https://netbsd.org/{REL}/${ARCH}/binary/sets"
+            set -e
+            BASE_URL="https://cdn.netbsd.org/pub/NetBSD/NetBSD-11.1/amd64/binary/sets"
+          
             for set in xbase xcomp xfont xetc; do
               ftp -o "/tmp/${set}.tar.xz" "${BASE_URL}/${set}.tar.xz"
               tar -xzpf "/tmp/${set}.tar.xz" -C /
               rm "/tmp/${set}.tar.xz"
             done
+          
             /sbin/ldconfig /usr/X11R7/lib
             /usr/sbin/pkg_add -u cmake pkgconf git gtk3+ alsa-lib alsa-plugins-oss curl
             curl --proto '=https' --tlsv1.2 -sSf https://rustup.rs | sh -s -- -y --default-toolchain stable
