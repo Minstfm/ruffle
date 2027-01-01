@@ -1,0 +1,26 @@
+name: Build NetBSD x64
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-netbsd-x64:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Ruffle Desktop in NetBSD
+        uses: vmactions/netbsd-vm@v1
+        with:
+          mem: 6144
+          prepare: |
+            /usr/sbin/pkg_add -u rust cmake pkgconf git gtk3+ alsa-lib
+          run: |
+            cargo build --locked --package ruffle_desktop --profile dist --features jpegxr
+
+      - name: Upload Binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruffle-netbsd-x86_64
+          path: target/dist/ruffle_desktop
