@@ -1,4 +1,4 @@
-name: Build NetBSD x64
+name: Build NetBSD x64 (Test)
 
 on:
   workflow_dispatch:
@@ -14,13 +14,23 @@ jobs:
         uses: vmactions/netbsd-vm@v1
         with:
           mem: 6144
+          cache-after-prepare: true
           prepare: |
-            /usr/sbin/pkg_add -u rust cmake pkgconf git gtk3+ alsa-lib
+            REL=$(uname -r)
+            ARCH=$(uname -m)
+            BASE_URL="https://netbsd.org{REL}/${ARCH}/binary/sets"
+            for set in xbase xcomp xfont xetc; do
+              ftp -o "/tmp/${set}.tar.xz" "${BASE_URL}/${set}.tar.xz"
+              tar -xzpf "/tmp/${set}.tar.xz" -C /
+              rm "/tmp/${set}.tar.xz"
+            done
+            /sbin/ldconfig /usr/X11R7/lib
+            /usr/sbin/pkg_add -u rust cmake pkgconf git gtk3+ alsa-lib alsa-plugins-oss
           run: |
-            cargo build --locked --package ruffle_desktop --profile dist --features jpegxr
+            cargo build --locked --package ruffle_desktop --release --features jpegxr
 
       - name: Upload Binary
         uses: actions/upload-artifact@v4
         with:
           name: ruffle-netbsd-x86_64
-          path: target/dist/ruffle_desktop
+          path: target/release/ruffle_desktop
