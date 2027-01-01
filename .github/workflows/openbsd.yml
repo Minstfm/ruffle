@@ -1,4 +1,4 @@
-name: Build OpenBSD x64
+name: Build OpenBSD x64 (Test)
 
 on:
   workflow_dispatch:
@@ -14,13 +14,14 @@ jobs:
         uses: vmactions/openbsd-vm@v1
         with:
           mem: 6144
+          cache-after-prepare: true
           prepare: |
             pkg_add rust cargo cmake pkgconf git gtk+3 alsa-lib libudev-openbsd
           run: |
-            cargo build --locked --package ruffle_desktop --profile dist --features jpegxr
+            cargo build --locked --package ruffle_desktop --release --features jpegxr
 
       - name: Upload Binary
         uses: actions/upload-artifact@v4
         with:
           name: ruffle-openbsd-x86_64
-          path: target/dist/ruffle_desktop
+          path: target/release/ruffle_desktop
