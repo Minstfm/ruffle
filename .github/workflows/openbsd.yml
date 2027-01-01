@@ -16,8 +16,9 @@ jobs:
           mem: 6144
           cache-after-prepare: true
           prepare: |
-            pkg_add rust cmake git gtk+3 libudev-openbsd
+            pkg_add rust cmake git gtk+3 libudev-openbsd jdk
           run: |
+            export PATH="/usr/local/jdk-17/bin:/usr/local/jdk-21/bin:$PATH"
             cargo build --locked --package ruffle_desktop --release --features jpegxr
 
       - name: Upload Binary
