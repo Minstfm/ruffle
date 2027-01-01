@@ -25,8 +25,8 @@ jobs:
               rm "/tmp/${set}.tar.xz"
             done
           
-            /sbin/ldconfig /usr/X11R7/lib
             /usr/sbin/pkg_add -u cmake pkgconf git gtk3+ alsa-lib alsa-plugins-oss curl
+          
             curl --proto '=https' --tlsv1.2 -sSf https://rustup.rs | sh -s -- -y --default-toolchain stable
           run: |
             export PATH="$HOME/.cargo/bin:$PATH"
