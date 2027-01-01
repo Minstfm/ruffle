@@ -1,4 +1,3 @@
-
 name: Build FreeBSD x64 (Test)
 
 on:
@@ -7,7 +6,6 @@ on:
 jobs:
   build-freebsd-x64:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -17,34 +15,9 @@ jobs:
         with:
           mem: 6144
           cache-after-prepare: true
-
           prepare: |
-            mkdir -p /usr/local/etc/pkg/repos
-            echo 'FreeBSD: { url: "https://pkg.FreeBSD.org/${ABI}/latest" }' > /usr/local/etc/pkg/repos/FreeBSD.conf
-            pkg update -f
-
-            pkg install -y \
-              rust \
-              cmake \
-              pkgconf \
-              git \
-              gtk3 \
-              alsa-lib \
-              alsa-plugins \
-              openjdk17 \
-              vulkan-loader \
-              mesa-libs \
-              libudev-devd
-
+            pkg install -y rust cmake pkgconf git gtk3 alsa-lib alsa-plugins openjdk17 vulkan-loader mesa-libs libudev-devd
           run: |
-            export JAVA_HOME="/usr/local/openjdk17"
-            export PATH="${JAVA_HOME}/bin:${PATH}"
-            export CARGO_BUILD_JOBS=2
-
-            rustc --version
-            cargo --version
-            java -version
-
             cargo build --locked --package ruffle_desktop --release --features jpegxr
 
       - name: Upload Binary
@@ -52,4 +25,3 @@ jobs:
         with:
           name: ruffle-freebsd-x86_64
           path: target/release/ruffle_desktop
-          if-no-files-found: error
