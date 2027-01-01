@@ -1,0 +1,27 @@
+name: Build FreeBSD x64 (Test)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-freebsd-x64:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Ruffle Desktop in FreeBSD
+        uses: vmactions/freebsd-vm@v1
+        with:
+          mem: 6144
+          cache-after-prepare: true
+          prepare: |
+            pkg install -y rust cmake pkgconf git gtk3 alsa-lib alsa-plugins openjdk17 vulkan-loader mesa-libs libudev-devd
+          run: |
+            cargo build --locked --package ruffle_desktop --release --features jpegxr
+
+      - name: Upload Binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruffle-freebsd-x86_64
+          path: target/release/ruffle_desktop
