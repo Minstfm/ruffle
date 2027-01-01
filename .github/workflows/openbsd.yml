@@ -1,0 +1,26 @@
+name: Build OpenBSD x64
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-openbsd-x64:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Ruffle Desktop in OpenBSD
+        uses: vmactions/openbsd-vm@v1
+        with:
+          mem: 6144
+          prepare: |
+            pkg_add rust cargo cmake pkgconf git gtk+3 alsa-lib libudev-openbsd
+          run: |
+            cargo build --locked --package ruffle_desktop --profile dist --features jpegxr
+
+      - name: Upload Binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruffle-openbsd-x86_64
+          path: target/dist/ruffle_desktop
