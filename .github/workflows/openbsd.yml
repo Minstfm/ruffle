@@ -9,6 +9,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: 0.7.1
 
       - name: Build Ruffle Desktop in OpenBSD
         uses: vmactions/openbsd-vm@v1
